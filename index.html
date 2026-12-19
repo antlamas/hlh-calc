@@ -1,0 +1,809 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HScore e HLH-2024</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+:root{
+  --bg:#f5f6f8; --card:#ffffff; --ink:#1c2330; --muted:#5d6878; --line:#dbe0e7;
+  --accent:#0a6a72; --accent-ink:#ffffff;
+  --pos:#a8261b; --posbg:#fdeceb; --neg:#2c6e31; --negbg:#eaf5eb; --na:#7a5d00; --nabg:#fff5d4;
+  --brand:#c9443a; --brandbg:#fbe9e7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#12161c; --card:#1b2129; --ink:#e6eaf0; --muted:#9aa5b4; --line:#2c3440;
+    --accent:#3fb6be; --accent-ink:#0b1216;
+    --pos:#ff8a7e; --posbg:#3a1d1a; --neg:#86d38c; --negbg:#18301b; --na:#f2cf5b; --nabg:#352c10;
+    --brand:#ef7a70; --brandbg:#2a1a19;
+  }
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:16px}
+header.top{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 18px;
+  margin-bottom:14px;padding:18px 20px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;
+  background-image:radial-gradient(120% 140% at 0% 0%,var(--brandbg) 0%,transparent 55%)}
+header.top::before{content:"";position:absolute;left:0;top:0;bottom:0;width:5px;background:var(--brand)}
+.brandrow{display:flex;align-items:center;gap:16px;flex:1 1 460px;min-width:0}
+.brandrow img{width:52px;height:auto;flex:0 0 auto;filter:drop-shadow(0 2px 6px rgba(221,75,64,.25))}
+.brandtxt{min-width:0}
+.brandtxt h1{font-size:21px;line-height:1.2;margin:0;letter-spacing:-.01em;text-wrap:balance}
+.brandtxt .sub{margin:4px 0 0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--brand)}
+.intro{flex:1 1 100%;margin:2px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media (max-width:560px){.brandrow img{width:42px}.brandtxt h1{font-size:18px}}
+.lang{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:var(--card)}
+.lang button{border:0;border-radius:0;padding:7px 12px;font-weight:600;font-size:13px;background:transparent;color:var(--muted)}
+.lang button+button{border-left:1px solid var(--line)}
+.lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.grid{display:grid;grid-template-columns:1fr;gap:14px}
+@media (min-width:980px){.grid{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px}
+.card h2{font-size:14px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin:0 0 10px}
+.fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 12px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.f b{color:var(--ink);font-weight:600}
+input[type=text],input[type=date],select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:7px 9px;width:100%;min-width:0}
+input:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+.unit{display:flex;gap:6px}
+.unit input{flex:1}
+.unit select{width:auto;flex:0 0 auto}
+.sec{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line)}
+.sec:first-of-type{margin-top:0;padding-top:0;border-top:0}
+.sec h3{font-size:13px;margin:0 0 8px}
+.chk{display:flex;gap:8px;align-items:flex-start;font-size:13px;margin:6px 0}
+.chk input{margin-top:3px}
+.nab{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--muted)}
+.nab input{margin:0}
+.nabrow{display:flex;flex-wrap:wrap;gap:4px 14px}
+input:disabled{opacity:.45;text-decoration:line-through}
+input.bad{border-color:var(--pos);outline:2px solid var(--pos);outline-offset:-1px;background:var(--posbg)}
+.scores{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.big{border:1px solid var(--line);border-radius:9px;padding:10px}
+.big .t{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.big .v{font-size:28px;font-weight:700;line-height:1.1;margin:2px 0}
+.big .s{font-size:12.5px}
+.big.pos{background:var(--posbg);border-color:transparent}.big.pos .v{color:var(--pos)}
+.big.neg{background:var(--negbg);border-color:transparent}.big.neg .v{color:var(--neg)}
+.big.na{background:var(--nabg);border-color:transparent}.big.na .v{color:var(--na)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td.p{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;font-size:11px;font-weight:700;padding:1px 6px;border-radius:99px;white-space:nowrap}
+.tag.pos{background:var(--posbg);color:var(--pos)}.tag.neg{background:var(--negbg);color:var(--neg)}.tag.na{background:var(--nabg);color:var(--na)}
+details{margin-top:10px}
+summary{cursor:pointer;font-size:13px;font-weight:600}
+.ratio{font-size:13px;padding:6px 2px}
+.ratio .rv{font-weight:700;font-size:16px}
+.ratio p{margin:4px 0}
+textarea{width:100%;min-height:260px;font:12.5px/1.45 ui-monospace,Menlo,Consolas,monospace;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:7px;padding:9px;resize:vertical}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+button{font:inherit;font-size:13.5px;border-radius:7px;padding:8px 13px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600}
+.opts{display:flex;flex-wrap:wrap;gap:4px 16px}
+.note{font-size:12px;color:var(--muted);margin-top:10px}
+.note p{margin:4px 0}
+#warn .e,#warn .i{font-size:12.5px;border-radius:7px;padding:6px 9px;margin:0 0 6px}
+#warn .e{background:var(--posbg);color:var(--pos);font-weight:600}
+#warn .i{background:var(--nabg);color:var(--na)}
+#msg{font-size:12.5px;color:var(--neg);min-height:1em}
+</style>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#0a6a72">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script>if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <div class="brandrow">
+    <img src="icon-192.png" alt="" width="52">
+    <div class="brandtxt">
+      <h1 data-i18n="title"></h1>
+      <p class="sub" data-i18n="subtitle"></p>
+    </div>
+  </div>
+  <div class="lang" role="group" aria-label="Língua / Language / Langue">
+    <button type="button" data-lang="pt" aria-pressed="true">PT</button>
+    <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+  </div>
+  <p class="intro" data-i18n="intro"></p>
+</header>
+
+<div class="grid">
+<!-- ENTRADA -->
+<div class="card">
+  <h2 data-i18n="secData"></h2>
+
+  <div class="sec">
+    <h3 data-i18n="secClin"></h3>
+    <div class="fields">
+      <label class="f"><b data-i18n="lDate"></b><input type="date" id="data"></label>
+      <label class="f"><b data-i18n="lTemp"></b><input type="text" inputmode="decimal" id="temp" data-i18n-ph="phTemp"></label>
+      <label class="f"><b data-i18n="lImuno"></b>
+        <select id="imuno"><option value="" data-i18n="oNA"></option><option value="nao" data-i18n="oNo"></option><option value="sim" data-i18n="oImunoYes"></option></select></label>
+      <label class="f"><b data-i18n="lHepato"></b>
+        <select id="hepato"><option value="" data-i18n="oNA"></option><option value="nao" data-i18n="oNo"></option><option value="sim" data-i18n="oYes"></option></select></label>
+      <label class="f"><b data-i18n="lEspleno"></b>
+        <select id="espleno"><option value="" data-i18n="oNA"></option><option value="nao" data-i18n="oNo"></option><option value="sim" data-i18n="oEsp1"></option><option value="sim2" data-i18n="oEsp2"></option></select></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3 data-i18n="secHemo"></h3>
+    <div class="fields">
+      <label class="f"><b data-i18n="lHb"></b>
+        <span class="unit"><input type="text" inputmode="decimal" id="hb"><select id="hbU"><option value="gdl">g/dL</option><option value="gl">g/L</option></select></span></label>
+      <label class="f"><b data-i18n="lLeu"></b><input type="text" inputmode="decimal" id="leu"></label>
+      <label class="f"><b data-i18n="lNeu"></b><input type="text" inputmode="decimal" id="neu"></label>
+      <label class="f"><b data-i18n="lPlt"></b><input type="text" inputmode="decimal" id="plt"></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3 data-i18n="secBio"></h3>
+    <div class="fields">
+      <label class="f"><b data-i18n="lFer"></b><input type="text" inputmode="decimal" id="fer">
+        <span class="nab"><input type="checkbox" id="na_fer" class="nachk"> <span data-i18n="oNA"></span></span></label>
+      <label class="f"><b data-i18n="lTg"></b>
+        <span class="unit"><input type="text" inputmode="decimal" id="tg"><select id="tgU"><option value="mg">mg/dL</option><option value="mmol">mmol/L</option></select></span>
+        <span class="nabrow"><span class="nab"><input type="checkbox" id="na_tg" class="nachk"> <span data-i18n="oNA"></span></span><span class="nab"><input type="checkbox" id="jejum"> <span data-i18n="cJejum"></span></span></span></label>
+      <label class="f"><b data-i18n="lFib"></b>
+        <span class="unit"><input type="text" inputmode="decimal" id="fib"><select id="fibU"><option value="mg">mg/dL</option><option value="g">g/L</option></select></span>
+        <span class="nab"><input type="checkbox" id="na_fib" class="nachk"> <span data-i18n="oNA"></span></span></label>
+      <label class="f"><b data-i18n="lAst"></b><input type="text" inputmode="decimal" id="ast">
+        <span class="nab"><input type="checkbox" id="na_ast" class="nachk"> <span data-i18n="oNA"></span></span></label>
+      <label class="f"><b data-i18n="lScd"></b><input type="text" inputmode="decimal" id="scd25">
+        <span class="nab"><input type="checkbox" id="na_scd25" class="nachk"> <span data-i18n="oNA"></span></span></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3 data-i18n="secHisto"></h3>
+    <div class="fields">
+      <label class="f"><b data-i18n="lHemo"></b>
+        <select id="hemo"><option value="" data-i18n="oNA"></option><option value="nao" data-i18n="oHemoNo"></option><option value="mo" data-i18n="oHemoMo"></option><option value="outro" data-i18n="oHemoOutro"></option></select></label>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h3 data-i18n="secAlt"></h3>
+    <label class="chk"><input type="checkbox" id="mol"> <span data-i18n="cMol"></span></label>
+    <label class="chk"><input type="checkbox" id="func"> <span data-i18n="cFunc"></span></label>
+  </div>
+
+  <div class="btns"><button id="reset" data-i18n="bReset"></button></div>
+</div>
+
+<!-- RESULTADOS -->
+<div class="card">
+  <h2 data-i18n="secRes"></h2>
+  <div id="warn"></div>
+  <div class="scores">
+    <div class="big" id="hsBox"><div class="t">HScore</div><div class="v" id="hsVal">—</div><div class="s" id="hsSub"></div></div>
+    <div class="big" id="hlBox"><div class="t">HLH-2024</div><div class="v" id="hlVal">—</div><div class="s" id="hlSub"></div></div>
+  </div>
+
+  <details open><summary data-i18n="sumHs"></summary><table id="hsTab"></table></details>
+  <details open><summary data-i18n="sumHl"></summary><table id="hlTab"></table></details>
+  <details open id="ratioBox"><summary data-i18n="sumRatio"></summary><div id="ratioOut" class="ratio"></div></details>
+
+  <div class="sec" style="margin-top:14px">
+    <h3 data-i18n="secTxt"></h3>
+    <div class="opts">
+      <label class="chk"><input type="checkbox" id="optNeg"> <span data-i18n="cNeg"></span></label>
+      <label class="chk"><input type="checkbox" id="optAcc"> <span data-i18n="cAcc"></span></label>
+    </div>
+    <textarea id="out" readonly></textarea>
+    <div class="btns">
+      <button class="primary" id="copy" data-i18n="bCopy"></button>
+      <button id="dl" data-i18n="bDl"></button>
+    </div>
+    <div id="msg"></div>
+  </div>
+
+  <div class="note">
+    <p data-i18n-html="noteHs"></p>
+    <p data-i18n-html="noteHl"></p>
+    <p data-i18n-html="noteTg"></p>
+    <p data-i18n-html="noteRatio"></p>
+    <p data-i18n-html="noteDisc"></p>
+    <p><b>Versão 1.0 — 19/12/2026</b></p>
+  </div>
+</div>
+</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+
+/* =====================================================================
+   TRADUÇÕES (PT / EN / FR) — terminologia médica
+   ===================================================================== */
+var I={
+pt:{
+  htmlLang:"pt-PT", docTitle:"HLH — HScore e HLH-2024",
+  title:"Ferramenta de Apoio à Abordagem do Doente com HLH", subtitle:"Calculadora HScore e HLH‑2024",
+  intro:"Introduza os valores uma vez; os dois scores calculam-se em simultâneo. Aceita vírgula decimal. Não introduza identificação do doente — nada é guardado nem enviado.",
+  secData:"Dados", secClin:"Clínica", lDate:"Data da avaliação", lTemp:"Temperatura máxima (°C)", phTemp:"ex. 39,6",
+  lImuno:"Imunossupressão conhecida", oNA:"Não avaliado", oNo:"Não", oYes:"Sim",
+  oImunoYes:"Sim (VIH ou terapêutica imunossupressora prolongada)",
+  lHepato:"Hepatomegalia", lEspleno:"Esplenomegalia",
+  oEsp1:"Sim (imagiológica / <2 cm do rebordo)", oEsp2:"Sim, ≥2 cm abaixo do rebordo costal",
+  secHemo:"Hemograma", lHb:"Hemoglobina", lLeu:"Leucócitos (×10⁹/L)", lNeu:"Neutrófilos (×10⁹/L)", lPlt:"Plaquetas (×10⁹/L)",
+  secBio:"Bioquímica / coagulação", lFer:"Ferritina (ng/mL = µg/L)", lTg:"Triglicerídeos", lFib:"Fibrinogénio", lAst:"AST (U/L)", lScd:"sCD25 / sIL-2R (U/mL)",
+  cJejum:"Colhidos em jejum",
+  secHisto:"Histologia / citologia", lHemo:"Hemofagocitose", oHemoNo:"Ausente", oHemoMo:"Presente em aspirado medular", oHemoOutro:"Presente noutro tecido (não medular)",
+  secAlt:"Vias alternativas HLH-2024 (opcional)", cMol:"Diagnóstico molecular consistente com FHL", cFunc:"Achados celulares funcionais consistentes com FHL (perforina / desgranulação)",
+  bReset:"Limpar tudo", secRes:"Resultado", sumHs:"Detalhe HScore", sumHl:"Detalhe HLH-2024", sumRatio:"Rácio sCD25/ferritina",
+  secTxt:"Texto para o registo clínico", cNeg:"Incluir itens negativos", cAcc:"Remover acentos", bCopy:"Copiar texto", bDl:"Descarregar .txt",
+  noteHs:"<b>HScore</b> (Fardet et al., Arthritis Rheumatol 2014): validado em síndrome hemofagocítico reativo no adulto. Cut-off ≥169 (sens. 93%, esp. 86%, classificação correta em 90%). Probabilidade pela Tabela S3 (Henter, NEJM 2025, adaptada de Fardet 2014), em degraus de 10 pontos; entre degraus mostra-se o intervalo dos dois valores tabelados, sem interpolação. Em doentes críticos adultos, o melhor cut-off reportado foi 168 (sens. 100%, esp. 94,1%; Knaak et al., citado em Henter, NEJM 2025).",
+  noteHl:"<b>HLH-2024</b> = critérios HLH-2004 revistos (Henter et al., Blood 2024; Henter, NEJM 2025): atividade NK removida; ≥5 dos 7 restantes, ou diagnóstico molecular / achados celulares funcionais consistentes com FHL num doente com sinais/sintomas de HLH. Revisão derivada em crianças &lt;16 anos com FHL; os critérios HLH-2004 são muito usados no HLH secundário do adulto, mas a validação da revisão foi pediátrica. Em doentes críticos adultos, o estudo citado no NEJM usou os HLH-2004 (8 critérios), com melhor desempenho a ≥4 critérios — não transpor diretamente para os 7 do HLH-2024.",
+  noteTg:"Critério de triglicerídeos/fibrinogénio aplicado como \"ou\" (Tabela 2 do NEJM 2025 e HLH-2004); o texto da Tabela 5 do Blood 2024 diz \"and\", o que parece ser uma gralha. Hemoglobina &lt;100 g/L apenas em recém-nascidos/lactentes &lt;4 semanas (não implementado: calculadora para adultos).",
+  noteRatio:"<b>Rácio sCD25/ferritina</b> = sCD25 (U/mL) ÷ ferritina (ng/mL). Cut-offs rácio ≥2,0 e sCD25 ≥5000 U/mL (Tabata &amp; Tabata, Ann Hematol 2012; 110 doentes japoneses, revisão retrospetiva da literatura; citado em Henter, NEJM 2025). VPP: rácio ≥2,0 85,2%; sCD25 ≥5000 81,0%; ambos 95,6%. Os VPP dependem da prevalência de linfoma na população; não validado prospetivamente na Europa. Exige sCD25 em U/mL — não usar valores em pg/mL.",
+  noteDisc:"Ferramenta de apoio à decisão. Não substitui avaliação clínica nem a pesquisa da causa subjacente.",
+  tPos:"Positivo", tNeg:"Negativo", tNA:"Não avaliado",
+  n_temp:"Temperatura", n_hb:"Hemoglobina", n_leu:"Leucócitos", n_neu:"Neutrófilos", n_plt:"Plaquetas", n_fer:"Ferritina", n_tg:"Triglicerídeos", n_fib:"Fibrinogénio", n_ast:"AST", n_scd25:"sCD25",
+  wThousand:function(n,raw,v){return n+": \""+raw+"\" interpretado como "+v+".";},
+  wInvalid:function(n,raw){return n+": \""+raw+"\" não é um número válido — não contabilizado.";},
+  wRange:function(n,raw,lo,hi,u){return n+": "+raw+" fora do intervalo plausível ("+lo+"–"+hi+" "+u+") — não contabilizado.";},
+  wCens:function(n,raw,v){return n+": valor censurado ("+raw+") — usado "+v+" para pontuar.";},
+  h_temp:"°C — valor em °F?", h_hbdl:"g/dL — valor em g/L? Mude a unidade.", h_hbl:"g/L — valor em g/dL? Mude a unidade.",
+  h_cnt:"×10⁹/L — valor por µL?", h_plt:"×10⁹/L — valor por µL (ex. 85000 em vez de 85)?",
+  h_tgmg:"mg/dL — valor em mmol/L? Mude a unidade.", h_tgmm:"mmol/L — valor em mg/dL? Mude a unidade.",
+  h_fibmg:"mg/dL — valor em g/L? Mude a unidade.", h_fibg:"g/L — valor em mg/dL? Mude a unidade.",
+  hs_imuno:"Imunossupressão conhecida", no:" — não",
+  hs_temp:"Temperatura máxima", hs_tempV:function(v){return "Temperatura máx. "+v+" °C";},
+  hs_org:"Organomegalia", hepato:"hepatomegalia", espleno:"esplenomegalia", orgAbsAssessed:"ausente no avaliado", spleenNA:"baço não avaliado", liverNA:"fígado não avaliado",
+  hs_cyt:"Citopenias", lineages:function(n){return n+" linhagem(ns)";}, lineNA:function(m){return m+" não avaliada(s)";},
+  c_leu:"leucócitos", c_plt:"plaquetas", c_neu:"neutrófilos",
+  hs_fer:"Ferritina", hs_tg:"Triglicerídeos", hs_fib:"Fibrinogénio", hs_ast:"AST", astU:"U/L",
+  hs_mo:"Hemofagocitose em aspirado medular", moOther:"não (hemofagocitose apenas extramedular, não pontua)", absent:"ausente",
+  hl_fever:"Febre ≥38,5 °C", hl_spleen:"Esplenomegalia ≥2 cm abaixo do rebordo costal", spleenNoDef:"não (esplenomegalia sem cumprir a definição)",
+  hl_cyt:"Citopenias ≥2/3 linhagens", hl_lineNA:function(m){return m+" linhagem(ns) não avaliada(s)";},
+  hl_tgfib:"Hipofibrinogenemia (≤1,5 g/L) ou hipertrigliceridemia (≥3,0 mmol/L)", tgShort:"TG", fibShort:"fibrinogénio", fastNC:" [jejum não confirmado]",
+  hl_hemo:"Hemofagocitose", hemoMO:"aspirado medular", hemoOther:"tecido não medular",
+  hl_fer:"Ferritina ≥500 µg/L", hl_scd:"sCD25 ≥2400 U/mL",
+  conMeet:function(p){return "Cumpre critérios clínicos HLH-2024 ("+p+"/7)";},
+  conNotYet:function(p,n){return "Não cumpre (ainda): "+p+"/7, com "+n+" critério(s) não avaliado(s)";},
+  conNot:function(p){return "Não cumpre critérios clínicos HLH-2024 ("+p+"/7)";},
+  altMol:"diagnóstico molecular consistente com FHL", altFunc:"achados celulares funcionais consistentes com FHL", altSel:"via alternativa assinalada",
+  boxAbove:"≥169: acima do cut-off", boxBelow:"<169: abaixo do cut-off", boxMax:"máx. possível", prob:"Prob.", table:"tabela",
+  rTitle:"AVALIAÇÃO DE SÍNDROME HEMOFAGOCÍTICO",
+  rHs:function(t,i){return "HScore: "+t+" pontos ("+i+")";}, rAbove:"acima do cut-off de 169", rBelow:"abaixo do cut-off de 169",
+  rMax:function(m){return " — máximo possível com itens em falta: "+m;},
+  rProb:"Probabilidade de SH: ", rProbMiss:function(p){return " [itens em falta: pode subestimar; com o máximo possível: "+p+"]";},
+  rScored:"Itens pontuados:", rNegItems:"Itens negativos:", rNAinc:"Não avaliados / incompletos:", upTo:function(x){return "(até +"+x+")";},
+  rHsNone:"HScore: sem dados.", rHlHead:"HLH-2024 (Histiocyte Society): ",
+  rMet:"Critérios presentes:", rNotMet:"Critérios ausentes:", rNA:"Não avaliados:",
+  rAlt:function(x){return "Via alternativa: "+x+" (diagnóstico de FHL se sinais/sintomas de HLH).";},
+  rHlNone:"HLH-2024: sem dados.",
+  rRatio:function(r,s,f){return "Rácio sCD25/ferritina: "+r+" (sCD25 "+s+" U/mL / ferritina "+f+" ng/mL)";},
+  rRatioRef:"Ref.: Tabata & Tabata, Ann Hematol 2012 (n=110, coorte japonesa retrospetiva). Não substitui biópsia/PET.",
+  rNote:"Nota: HScore validado em SH reativo do adulto; revisão HLH-2024 derivada em FHL pediátrica. Apoio à decisão — interpretar no contexto clínico e investigar causa subjacente.",
+  rWarnHead:"ATENÇÃO — valores rejeitados, rever antes de registar:",
+  ra_noS:"Sem sCD25 — rácio não calculado.", ra_noF:"sCD25 disponível, mas falta a ferritina — rácio não calculado.", ra_zero:"Ferritina igual a 0 — rácio não calculável.",
+  ra_both:"Rácio ≥2,0 E sCD25 ≥5000 U/mL — sugestivo de HLH associado a linfoma (VPP 95,6%).",
+  ra_ratio:"Rácio ≥2,0 (sCD25 <5000 U/mL) — sugestivo de HLH associado a linfoma (VPP 85,2% para o rácio isolado).",
+  ra_scd:"sCD25 ≥5000 U/mL com rácio <2,0 — VPP 81,0% para sCD25 ≥5000 isolado.",
+  ra_low:"Rácio <2,0 e sCD25 <5000 U/mL — favorece causa não linfomatosa (valor preditivo 92,1%), não a exclui.",
+  ra_cens:"Valor(es) censurado(s): não é possível classificar em relação aos cut-offs.",
+  ra_tHi:"Rácio ≥2,0", ra_tLo:"Rácio <2,0", ra_tInd:"Indeterminado",
+  copied:"Copiado.", copyFail:"Não foi possível copiar automaticamente — selecione o texto e use Ctrl+C.", fileBase:"avaliacao_HLH"
+},
+en:{
+  htmlLang:"en", docTitle:"HLH — HScore and HLH-2024",
+  title:"Decision Support Tool for the Management of Patients with HLH", subtitle:"HScore and HLH‑2024 Calculator",
+  intro:"Enter values once; both scores are calculated simultaneously. Decimal comma or point accepted. Do not enter patient identifiers — nothing is stored or transmitted.",
+  secData:"Input", secClin:"Clinical findings", lDate:"Assessment date", lTemp:"Maximum temperature (°C)", phTemp:"e.g. 39.6",
+  lImuno:"Known underlying immunosuppression", oNA:"Not assessed", oNo:"No", oYes:"Yes",
+  oImunoYes:"Yes (HIV or long-term immunosuppressive therapy)",
+  lHepato:"Hepatomegaly", lEspleno:"Splenomegaly",
+  oEsp1:"Yes (imaging only / <2 cm below costal margin)", oEsp2:"Yes, ≥2 cm below costal margin",
+  secHemo:"Complete blood count", lHb:"Hemoglobin", lLeu:"White blood cells (×10⁹/L)", lNeu:"Absolute neutrophil count (×10⁹/L)", lPlt:"Platelets (×10⁹/L)",
+  secBio:"Chemistry / coagulation", lFer:"Ferritin (ng/mL = µg/L)", lTg:"Triglycerides", lFib:"Fibrinogen", lAst:"AST (U/L)", lScd:"sCD25 / soluble IL-2R (U/mL)",
+  cJejum:"Fasting sample",
+  secHisto:"Histology / cytology", lHemo:"Hemophagocytosis", oHemoNo:"Absent", oHemoMo:"Present on bone marrow aspirate", oHemoOutro:"Present in another tissue (extramedullary)",
+  secAlt:"HLH-2024 alternative pathways (optional)", cMol:"Molecular diagnosis consistent with FHL", cFunc:"Functional cellular findings consistent with FHL (perforin expression / degranulation assay)",
+  bReset:"Clear all", secRes:"Results", sumHs:"HScore breakdown", sumHl:"HLH-2024 breakdown", sumRatio:"sCD25/ferritin ratio",
+  secTxt:"Text for the medical record", cNeg:"Include negative items", cAcc:"Remove accents / special characters", bCopy:"Copy text", bDl:"Download .txt",
+  noteHs:"<b>HScore</b> (Fardet et al., Arthritis Rheumatol 2014): validated for reactive hemophagocytic syndrome in adults. Cut-off ≥169 (sensitivity 93%, specificity 86%, 90% correctly classified). Probability from Table S3 (Henter, NEJM 2025, adapted from Fardet 2014) in 10-point steps; between steps the two tabulated values are shown as a range, without interpolation. In critically ill adults, the best reported cut-off was 168 (sensitivity 100%, specificity 94.1%; Knaak et al., cited in Henter, NEJM 2025).",
+  noteHl:"<b>HLH-2024</b> = revised HLH-2004 criteria (Henter et al., Blood 2024; Henter, NEJM 2025): NK-cell activity removed; ≥5 of the remaining 7, or a molecular diagnosis / functional cellular findings consistent with FHL in a patient with signs/symptoms of HLH. The revision was derived in children &lt;16 years with FHL; HLH-2004 criteria are widely used in adult secondary HLH, but the revision was validated in a pediatric population. In critically ill adults, the study cited in NEJM used HLH-2004 (8 criteria), performing best at ≥4 criteria — do not transpose directly to the 7 HLH-2024 criteria.",
+  noteTg:"Triglyceride/fibrinogen criterion applied as \"or\" (NEJM 2025 Table 2 and HLH-2004); the text of Blood 2024 Table 5 reads \"and\", which appears to be a typographical error. Hemoglobin &lt;100 g/L applies only to infants &lt;4 weeks (not implemented: adult calculator).",
+  noteRatio:"<b>sCD25/ferritin ratio</b> = sCD25 (U/mL) ÷ ferritin (ng/mL). Cut-offs: ratio ≥2.0 and sCD25 ≥5000 U/mL (Tabata &amp; Tabata, Ann Hematol 2012; 110 Japanese patients, retrospective literature review; cited in Henter, NEJM 2025). PPV: ratio ≥2.0 85.2%; sCD25 ≥5000 81.0%; both 95.6%. PPVs depend on lymphoma prevalence in the population; not prospectively validated in Europe. Requires sCD25 in U/mL — do not use pg/mL values.",
+  noteDisc:"Clinical decision support tool. Does not replace clinical judgement or the search for the underlying trigger.",
+  tPos:"Positive", tNeg:"Negative", tNA:"Not assessed",
+  n_temp:"Temperature", n_hb:"Hemoglobin", n_leu:"White blood cells", n_neu:"Neutrophils", n_plt:"Platelets", n_fer:"Ferritin", n_tg:"Triglycerides", n_fib:"Fibrinogen", n_ast:"AST", n_scd25:"sCD25",
+  wThousand:function(n,raw,v){return n+": \""+raw+"\" interpreted as "+v+".";},
+  wInvalid:function(n,raw){return n+": \""+raw+"\" is not a valid number — not counted.";},
+  wRange:function(n,raw,lo,hi,u){return n+": "+raw+" outside the plausible range ("+lo+"–"+hi+" "+u+") — not counted.";},
+  wCens:function(n,raw,v){return n+": censored value ("+raw+") — "+v+" used for scoring.";},
+  h_temp:"°C — value in °F?", h_hbdl:"g/dL — value in g/L? Change the unit.", h_hbl:"g/L — value in g/dL? Change the unit.",
+  h_cnt:"×10⁹/L — value per µL?", h_plt:"×10⁹/L — value per µL (e.g. 85000 instead of 85)?",
+  h_tgmg:"mg/dL — value in mmol/L? Change the unit.", h_tgmm:"mmol/L — value in mg/dL? Change the unit.",
+  h_fibmg:"mg/dL — value in g/L? Change the unit.", h_fibg:"g/L — value in mg/dL? Change the unit.",
+  hs_imuno:"Known underlying immunosuppression", no:" — no",
+  hs_temp:"Maximum temperature", hs_tempV:function(v){return "Max. temperature "+v+" °C";},
+  hs_org:"Organomegaly", hepato:"hepatomegaly", espleno:"splenomegaly", orgAbsAssessed:"absent in the organ assessed", spleenNA:"spleen not assessed", liverNA:"liver not assessed",
+  hs_cyt:"Cytopenias", lineages:function(n){return n+" lineage(s)";}, lineNA:function(m){return m+" not assessed";},
+  c_leu:"WBC", c_plt:"platelets", c_neu:"neutrophils",
+  hs_fer:"Ferritin", hs_tg:"Triglycerides", hs_fib:"Fibrinogen", hs_ast:"AST",
+  hs_mo:"Hemophagocytosis on bone marrow aspirate", moOther:"no (extramedullary hemophagocytosis only; not scored)", absent:"absent",
+  hl_fever:"Fever ≥38.5 °C", hl_spleen:"Splenomegaly ≥2 cm below costal margin", spleenNoDef:"no (splenomegaly not meeting the definition)",
+  hl_cyt:"Cytopenias affecting ≥2 of 3 lineages", hl_lineNA:function(m){return m+" lineage(s) not assessed";},
+  hl_tgfib:"Hypofibrinogenemia (≤1.5 g/L) or hypertriglyceridemia (≥3.0 mmol/L)", tgShort:"TG", fibShort:"fibrinogen", fastNC:" [fasting not confirmed]",
+  hl_hemo:"Hemophagocytosis", hemoMO:"bone marrow aspirate", hemoOther:"extramedullary tissue",
+  hl_fer:"Ferritin ≥500 µg/L", hl_scd:"sCD25 ≥2400 U/mL",
+  conMeet:function(p){return "Meets HLH-2024 clinical diagnostic criteria ("+p+"/7)";},
+  conNotYet:function(p,n){return "Criteria not (yet) met: "+p+"/7, with "+n+" criterion/criteria not assessed";},
+  conNot:function(p){return "Does not meet HLH-2024 clinical diagnostic criteria ("+p+"/7)";},
+  altMol:"molecular diagnosis consistent with FHL", altFunc:"functional cellular findings consistent with FHL", altSel:"alternative pathway selected",
+  boxAbove:"≥169: above cut-off", boxBelow:"<169: below cut-off", boxMax:"max. achievable", prob:"Prob.", table:"table",
+  rTitle:"HEMOPHAGOCYTIC SYNDROME ASSESSMENT",
+  rHs:function(t,i){return "HScore: "+t+" points ("+i+")";}, rAbove:"above the 169 cut-off", rBelow:"below the 169 cut-off",
+  rMax:function(m){return " — maximum achievable with missing items: "+m;},
+  rProb:"Probability of HS: ", rProbMiss:function(p){return " [missing items: may underestimate; at maximum achievable score: "+p+"]";},
+  rScored:"Scored items:", rNegItems:"Negative items:", rNAinc:"Not assessed / incomplete:", upTo:function(x){return "(up to +"+x+")";},
+  rHsNone:"HScore: no data.", rHlHead:"HLH-2024 (Histiocyte Society): ",
+  rMet:"Criteria met:", rNotMet:"Criteria not met:", rNA:"Not assessed:",
+  rAlt:function(x){return "Alternative pathway: "+x+" (diagnostic of FHL in the presence of signs/symptoms of HLH).";},
+  rHlNone:"HLH-2024: no data.",
+  rRatio:function(r,s,f){return "sCD25/ferritin ratio: "+r+" (sCD25 "+s+" U/mL / ferritin "+f+" ng/mL)";},
+  rRatioRef:"Ref.: Tabata & Tabata, Ann Hematol 2012 (n=110, retrospective Japanese cohort). Does not replace biopsy/PET.",
+  rNote:"Note: HScore validated in adult reactive HS; HLH-2024 revision derived in pediatric FHL. Decision support only — interpret in the clinical context and investigate the underlying trigger.",
+  rWarnHead:"WARNING — rejected values, review before recording:",
+  ra_noS:"No sCD25 — ratio not calculated.", ra_noF:"sCD25 available but ferritin missing — ratio not calculated.", ra_zero:"Ferritin equals 0 — ratio cannot be calculated.",
+  ra_both:"Ratio ≥2.0 AND sCD25 ≥5000 U/mL — suggestive of lymphoma-associated HLH (PPV 95.6%).",
+  ra_ratio:"Ratio ≥2.0 (sCD25 <5000 U/mL) — suggestive of lymphoma-associated HLH (PPV 85.2% for the ratio alone).",
+  ra_scd:"sCD25 ≥5000 U/mL with ratio <2.0 — PPV 81.0% for sCD25 ≥5000 alone.",
+  ra_low:"Ratio <2.0 and sCD25 <5000 U/mL — favours a non-lymphoma trigger (predictive value 92.1%); does not exclude it.",
+  ra_cens:"Censored value(s): cannot be classified against the cut-offs.",
+  ra_tHi:"Ratio ≥2.0", ra_tLo:"Ratio <2.0", ra_tInd:"Indeterminate",
+  copied:"Copied.", copyFail:"Automatic copy failed — select the text and press Ctrl+C.", fileBase:"HLH_assessment"
+},
+fr:{
+  htmlLang:"fr", docTitle:"LHH — HScore et HLH-2024",
+  title:"Outil d'aide à la prise en charge du patient atteint de LHH", subtitle:"Calculateur HScore et HLH‑2024",
+  intro:"Saisissez les valeurs une seule fois ; les deux scores sont calculés simultanément. Virgule ou point décimal acceptés. Ne saisissez aucune donnée identifiante — rien n'est enregistré ni transmis.",
+  secData:"Données", secClin:"Clinique", lDate:"Date de l'évaluation", lTemp:"Température maximale (°C)", phTemp:"ex. 39,6",
+  lImuno:"Immunodépression sous-jacente connue", oNA:"Non évalué", oNo:"Non", oYes:"Oui",
+  oImunoYes:"Oui (VIH ou traitement immunosuppresseur au long cours)",
+  lHepato:"Hépatomégalie", lEspleno:"Splénomégalie",
+  oEsp1:"Oui (imagerie seule / <2 cm sous le rebord costal)", oEsp2:"Oui, ≥2 cm sous le rebord costal",
+  secHemo:"Numération formule sanguine", lHb:"Hémoglobine", lLeu:"Leucocytes (×10⁹/L)", lNeu:"Polynucléaires neutrophiles (×10⁹/L)", lPlt:"Plaquettes (×10⁹/L)",
+  secBio:"Biochimie / hémostase", lFer:"Ferritine (ng/mL = µg/L)", lTg:"Triglycérides", lFib:"Fibrinogène", lAst:"ASAT (UI/L)", lScd:"sCD25 / IL-2R soluble (U/mL)",
+  cJejum:"Prélevés à jeun",
+  secHisto:"Histologie / cytologie", lHemo:"Hémophagocytose", oHemoNo:"Absente", oHemoMo:"Présente au myélogramme", oHemoOutro:"Présente dans un autre tissu (extramédullaire)",
+  secAlt:"Voies alternatives HLH-2024 (facultatif)", cMol:"Diagnostic moléculaire compatible avec une LHH familiale", cFunc:"Anomalies fonctionnelles cellulaires compatibles avec une LHH familiale (expression de la perforine / test de dégranulation)",
+  bReset:"Tout effacer", secRes:"Résultats", sumHs:"Détail du HScore", sumHl:"Détail HLH-2024", sumRatio:"Rapport sCD25/ferritine",
+  secTxt:"Texte pour le dossier médical", cNeg:"Inclure les items négatifs", cAcc:"Supprimer les accents", bCopy:"Copier le texte", bDl:"Télécharger .txt",
+  noteHs:"<b>HScore</b> (Fardet et al., Arthritis Rheumatol 2014) : validé dans le syndrome hémophagocytaire réactionnel de l'adulte. Seuil ≥169 (sensibilité 93 %, spécificité 86 %, 90 % de patients correctement classés). Probabilité selon le tableau S3 (Henter, NEJM 2025, adapté de Fardet 2014), par paliers de 10 points ; entre deux paliers, l'intervalle des deux valeurs tabulées est affiché, sans interpolation. Chez l'adulte en réanimation, le meilleur seuil rapporté était 168 (sensibilité 100 %, spécificité 94,1 % ; Knaak et al., cité dans Henter, NEJM 2025).",
+  noteHl:"<b>HLH-2024</b> = critères HLH-2004 révisés (Henter et al., Blood 2024 ; Henter, NEJM 2025) : activité NK supprimée ; ≥5 des 7 critères restants, ou diagnostic moléculaire / anomalies fonctionnelles cellulaires compatibles avec une LHH familiale chez un patient présentant des signes/symptômes de LHH. Révision établie chez des enfants &lt;16 ans atteints de LHH familiale ; les critères HLH-2004 sont largement utilisés dans la LHH secondaire de l'adulte, mais la révision a été validée en population pédiatrique. Chez l'adulte en réanimation, l'étude citée dans le NEJM utilisait les critères HLH-2004 (8 critères), avec une performance optimale à ≥4 critères — ne pas transposer directement aux 7 critères HLH-2024.",
+  noteTg:"Critère triglycérides/fibrinogène appliqué comme « ou » (tableau 2 du NEJM 2025 et HLH-2004) ; le texte du tableau 5 de Blood 2024 indique « and », ce qui semble être une coquille. Hémoglobine &lt;100 g/L uniquement chez le nourrisson &lt;4 semaines (non implémenté : calculateur pour adultes).",
+  noteRatio:"<b>Rapport sCD25/ferritine</b> = sCD25 (U/mL) ÷ ferritine (ng/mL). Seuils : rapport ≥2,0 et sCD25 ≥5000 U/mL (Tabata &amp; Tabata, Ann Hematol 2012 ; 110 patients japonais, revue rétrospective de la littérature ; cité dans Henter, NEJM 2025). VPP : rapport ≥2,0 85,2 % ; sCD25 ≥5000 81,0 % ; les deux 95,6 %. Les VPP dépendent de la prévalence du lymphome dans la population ; non validé prospectivement en Europe. Nécessite le sCD25 en U/mL — ne pas utiliser de valeurs en pg/mL.",
+  noteDisc:"Outil d'aide à la décision. Ne remplace ni le jugement clinique ni la recherche de la cause sous-jacente.",
+  tPos:"Positif", tNeg:"Négatif", tNA:"Non évalué",
+  n_temp:"Température", n_hb:"Hémoglobine", n_leu:"Leucocytes", n_neu:"Neutrophiles", n_plt:"Plaquettes", n_fer:"Ferritine", n_tg:"Triglycérides", n_fib:"Fibrinogène", n_ast:"ASAT", n_scd25:"sCD25",
+  wThousand:function(n,raw,v){return n+" : « "+raw+" » interprété comme "+v+".";},
+  wInvalid:function(n,raw){return n+" : « "+raw+" » n'est pas un nombre valide — non comptabilisé.";},
+  wRange:function(n,raw,lo,hi,u){return n+" : "+raw+" hors de l'intervalle plausible ("+lo+"–"+hi+" "+u+") — non comptabilisé.";},
+  wCens:function(n,raw,v){return n+" : valeur censurée ("+raw+") — "+v+" utilisé pour le calcul.";},
+  h_temp:"°C — valeur en °F ?", h_hbdl:"g/dL — valeur en g/L ? Changez l'unité.", h_hbl:"g/L — valeur en g/dL ? Changez l'unité.",
+  h_cnt:"×10⁹/L — valeur par µL ?", h_plt:"×10⁹/L — valeur par µL (ex. 85000 au lieu de 85) ?",
+  h_tgmg:"mg/dL — valeur en mmol/L ? Changez l'unité.", h_tgmm:"mmol/L — valeur en mg/dL ? Changez l'unité.",
+  h_fibmg:"mg/dL — valeur en g/L ? Changez l'unité.", h_fibg:"g/L — valeur en mg/dL ? Changez l'unité.",
+  hs_imuno:"Immunodépression sous-jacente connue", no:" — non",
+  hs_temp:"Température maximale", hs_tempV:function(v){return "Température max. "+v+" °C";},
+  hs_org:"Organomégalie", hepato:"hépatomégalie", espleno:"splénomégalie", orgAbsAssessed:"absente pour l'organe évalué", spleenNA:"rate non évaluée", liverNA:"foie non évalué",
+  hs_cyt:"Cytopénies", lineages:function(n){return n+" lignée(s)";}, lineNA:function(m){return m+" non évaluée(s)";},
+  c_leu:"leucocytes", c_plt:"plaquettes", c_neu:"neutrophiles",
+  hs_fer:"Ferritine", hs_tg:"Triglycérides", hs_fib:"Fibrinogène", hs_ast:"ASAT", astU:"UI/L",
+  hs_mo:"Hémophagocytose au myélogramme", moOther:"non (hémophagocytose extramédullaire uniquement ; non comptabilisée)", absent:"absente",
+  hl_fever:"Fièvre ≥38,5 °C", hl_spleen:"Splénomégalie ≥2 cm sous le rebord costal", spleenNoDef:"non (splénomégalie ne remplissant pas la définition)",
+  hl_cyt:"Cytopénies touchant ≥2 lignées sur 3", hl_lineNA:function(m){return m+" lignée(s) non évaluée(s)";},
+  hl_tgfib:"Hypofibrinogénémie (≤1,5 g/L) ou hypertriglycéridémie (≥3,0 mmol/L)", tgShort:"TG", fibShort:"fibrinogène", fastNC:" [jeûne non confirmé]",
+  hl_hemo:"Hémophagocytose", hemoMO:"myélogramme", hemoOther:"tissu extramédullaire",
+  hl_fer:"Ferritine ≥500 µg/L", hl_scd:"sCD25 ≥2400 U/mL",
+  conMeet:function(p){return "Remplit les critères diagnostiques cliniques HLH-2024 ("+p+"/7)";},
+  conNotYet:function(p,n){return "Critères non (encore) remplis : "+p+"/7, "+n+" critère(s) non évalué(s)";},
+  conNot:function(p){return "Ne remplit pas les critères diagnostiques cliniques HLH-2024 ("+p+"/7)";},
+  altMol:"diagnostic moléculaire compatible avec une LHH familiale", altFunc:"anomalies fonctionnelles cellulaires compatibles avec une LHH familiale", altSel:"voie alternative cochée",
+  boxAbove:"≥169 : au-dessus du seuil", boxBelow:"<169 : en dessous du seuil", boxMax:"max. possible", prob:"Prob.", table:"tableau",
+  rTitle:"ÉVALUATION D'UN SYNDROME HÉMOPHAGOCYTAIRE",
+  rHs:function(t,i){return "HScore : "+t+" points ("+i+")";}, rAbove:"au-dessus du seuil de 169", rBelow:"en dessous du seuil de 169",
+  rMax:function(m){return " — maximum possible avec les items manquants : "+m;},
+  rProb:"Probabilité de SH : ", rProbMiss:function(p){return " [items manquants : sous-estimation possible ; au score maximal possible : "+p+"]";},
+  rScored:"Items comptabilisés :", rNegItems:"Items négatifs :", rNAinc:"Non évalués / incomplets :", upTo:function(x){return "(jusqu'à +"+x+")";},
+  rHsNone:"HScore : pas de données.", rHlHead:"HLH-2024 (Histiocyte Society) : ",
+  rMet:"Critères présents :", rNotMet:"Critères absents :", rNA:"Non évalués :",
+  rAlt:function(x){return "Voie alternative : "+x+" (diagnostic de LHH familiale en présence de signes/symptômes de LHH).";},
+  rHlNone:"HLH-2024 : pas de données.",
+  rRatio:function(r,s,f){return "Rapport sCD25/ferritine : "+r+" (sCD25 "+s+" U/mL / ferritine "+f+" ng/mL)";},
+  rRatioRef:"Réf. : Tabata & Tabata, Ann Hematol 2012 (n=110, cohorte japonaise rétrospective). Ne remplace pas la biopsie/le TEP.",
+  rNote:"NB : HScore validé dans le SH réactionnel de l'adulte ; révision HLH-2024 établie dans la LHH familiale pédiatrique. Aide à la décision — à interpréter selon le contexte clinique ; rechercher la cause sous-jacente.",
+  rWarnHead:"ATTENTION — valeurs rejetées, à vérifier avant saisie :",
+  ra_noS:"Pas de sCD25 — rapport non calculé.", ra_noF:"sCD25 disponible mais ferritine manquante — rapport non calculé.", ra_zero:"Ferritine égale à 0 — rapport non calculable.",
+  ra_both:"Rapport ≥2,0 ET sCD25 ≥5000 U/mL — évocateur d'une LHH associée à un lymphome (VPP 95,6 %).",
+  ra_ratio:"Rapport ≥2,0 (sCD25 <5000 U/mL) — évocateur d'une LHH associée à un lymphome (VPP 85,2 % pour le rapport seul).",
+  ra_scd:"sCD25 ≥5000 U/mL avec rapport <2,0 — VPP 81,0 % pour le sCD25 ≥5000 seul.",
+  ra_low:"Rapport <2,0 et sCD25 <5000 U/mL — en faveur d'une cause non lymphomateuse (valeur prédictive 92,1 %), sans l'exclure.",
+  ra_cens:"Valeur(s) censurée(s) : classement impossible par rapport aux seuils.",
+  ra_tHi:"Rapport ≥2,0", ra_tLo:"Rapport <2,0", ra_tInd:"Indéterminé",
+  copied:"Copié.", copyFail:"Copie automatique impossible — sélectionnez le texte et faites Ctrl+C.", fileBase:"evaluation_SH"
+}};
+var LANG="pt";
+try{ var sv=localStorage.getItem("hlhcalc_lang"); if(sv&&I[sv]) LANG=sv; }catch(e){}
+function C(){return LANG==="fr"?" : ":": ";}
+function PCT(x){return LANG==="fr"?x+" %":x+"%";}
+function T(k){ var v=I[LANG][k]; if(v===undefined) v=I.pt[k]; if(typeof v==="function") return v.apply(null,[].slice.call(arguments,1)); return v; }
+
+function applyStatic(){
+  document.documentElement.lang=T("htmlLang"); document.title=T("docTitle");
+  document.querySelectorAll("[data-i18n]").forEach(function(e){e.textContent=T(e.getAttribute("data-i18n"));});
+  document.querySelectorAll("[data-i18n-html]").forEach(function(e){e.innerHTML=T(e.getAttribute("data-i18n-html"));});
+  document.querySelectorAll("[data-i18n-ph]").forEach(function(e){e.placeholder=T(e.getAttribute("data-i18n-ph"));});
+  document.querySelectorAll(".lang button").forEach(function(b){b.setAttribute("aria-pressed",b.getAttribute("data-lang")===LANG?"true":"false");});
+}
+
+/* =====================================================================
+   LEITURA E VALIDAÇÃO DOS VALORES
+   ===================================================================== */
+var NUM=["temp","hb","leu","neu","plt","fer","tg","fib","ast","scd25"];
+var MILHARES={fer:1,ast:1,scd25:1};   // nestes campos "12.000" só pode ser doze mil
+var WARN=[], CENS={};
+
+function limites(id){
+  var tgU=$("tgU").value, fibU=$("fibU").value, hbU=$("hbU").value;
+  return {temp:[30,44,T("h_temp")],
+    hb: hbU==="gl"?[10,250,T("h_hbl")]:[1,25,T("h_hbdl")],
+    leu:[0,500,T("h_cnt")], neu:[0,500,T("h_cnt")], plt:[0,2000,T("h_plt")],
+    fer:[0,1000000,"ng/mL"], ast:[0,50000,T("astU")], scd25:[0,1000000,"U/mL"],
+    tg: tgU==="mg"?[20,20000,T("h_tgmg")]:[0.1,60,T("h_tgmm")],
+    fib: fibU==="mg"?[10,2000,T("h_fibmg")]:[0.05,20,T("h_fibg")]}[id];
+}
+function num(id){
+  delete CENS[id];
+  var nb=$("na_"+id); if(nb&&nb.checked) return null;
+  var raw=$(id).value.trim(), v=raw.replace(/\s/g,"");
+  if(v==="") return null;
+  var m=v.match(/^(>=|<=|>|<|≥|≤)/);
+  if(m){CENS[id]=m[1].replace(">=","≥").replace("<=","≤"); v=v.slice(m[1].length);}
+  if(v.indexOf(".")>-1&&v.indexOf(",")>-1){ v=v.replace(/\./g,"").replace(",","."); }       // 1.234,5
+  else if(/^\d+,\d+$/.test(v)){ v=v.replace(",","."); }                                     // 39,6
+  else if(MILHARES[id]&&/^\d{1,3}(\.\d{3})+$/.test(v)){ v=v.replace(/\./g,"");              // 12.000
+    WARN.push({t:"info",m:T("wThousand",T("n_"+id),raw,v)}); }
+  if(!/^\d+(\.\d+)?$/.test(v)){ WARN.push({t:"erro",id:id,m:T("wInvalid",T("n_"+id),raw)}); return null; }
+  var n=Number(v), L=limites(id);
+  if(n<L[0]||n>L[1]){ WARN.push({t:"erro",id:id,m:T("wRange",T("n_"+id),raw,f(L[0]),f(L[1]),L[2])}); return null; }
+  if(CENS[id]) WARN.push({t:"info",m:T("wCens",T("n_"+id),raw,f(n))});
+  return n;
+}
+function f(n,dec){
+  if(n===null||n===undefined) return "";
+  var p=Math.pow(10,dec===undefined?2:dec);
+  var s=String(Math.round(n*p)/p);
+  return LANG==="en"?s:s.replace(".",",");
+}
+function v(d,k,dec){ return d[k]===null||d[k]===undefined?"":(CENS[k]||"")+f(d[k],dec); }
+
+function read(){
+  WARN=[]; var d={};
+  NUM.forEach(function(k){d[k]=num(k);});
+  d.hbU=$("hbU").value; d.tgU=$("tgU").value; d.fibU=$("fibU").value;
+  d.hbD    = d.hb===null?null:(d.hbU==="gl"? d.hb/10 : d.hb);           // g/dL interno
+  d.tgMmol = d.tg===null?null:(d.tgU==="mg"? d.tg/88.57 : d.tg);
+  d.fibG   = d.fib===null?null:(d.fibU==="mg"? d.fib/100 : d.fib);
+  ["imuno","hepato","espleno","hemo"].forEach(function(k){d[k]=$(k).value;});
+  d.jejum=$("jejum").checked; d.mol=$("mol").checked; d.func=$("func").checked;
+  d.data=$("data").value;
+  return d;
+}
+
+function hbTxt(d){ return "Hb "+v(d,"hb",d.hbU==="gl"?0:1)+" "+(d.hbU==="gl"?"g/L":"g/dL"); }
+function tgTxt(d){ return v(d,"tg",1)+" "+(d.tgU==="mg"?"mg/dL":"mmol/L")+(d.tgU==="mg"?" ("+f(d.tgMmol,2)+" mmol/L)":""); }
+function fibTxt(d){ return v(d,"fib",1)+" "+(d.fibU==="mg"?"mg/dL":"g/L")+(d.fibU==="mg"?" ("+f(d.fibG,2)+" g/L)":""); }
+
+/* ---------- Probabilidade HScore (Tabela S3, NEJM 2025 / Fardet 2014) ---------- */
+var HS_TAB=[[90,"<1"],[100,"1"],[110,"3"],[120,"5"],[130,"9"],[140,"16"],[150,"25"],[160,"40"],[170,"54"],[180,"70"],[190,"80"],[200,"88"],[210,"93"],[220,"96"],[230,"98"],[240,"99"],[250,">99"]];
+function hsProb(t){
+  var tb=T("table")+C(), sc=LANG==="fr"?" ; ":"; ";
+  if(t<=90) return PCT("<1");
+  if(t>=250) return PCT(">99");
+  if(t<100) return PCT("≤1")+" ("+tb+"90 → "+PCT("<1")+sc+"100 → "+PCT("1")+")";
+  if(t>240) return PCT("≥99")+" ("+tb+"240 → "+PCT("99")+sc+"250 → "+PCT(">99")+")";
+  for(var i=0;i<HS_TAB.length;i++){
+    if(HS_TAB[i][0]===t) return PCT(HS_TAB[i][1]);
+    if(HS_TAB[i][0]>t){var lo=HS_TAB[i-1], hi=HS_TAB[i];
+      return PCT(lo[1]+"–"+hi[1])+" ("+tb+lo[0]+" → "+PCT(lo[1])+sc+hi[0]+" → "+PCT(hi[1])+")";}
+  }
+}
+function hsProbShort(t){return hsProb(t).split(" (")[0];}
+
+/* =====================================================================
+   HScore (Fardet 2014)
+   ===================================================================== */
+function hscore(d){
+  var it=[], add=function(o){it.push(o);};
+
+  // 1. Imunossupressão
+  if(d.imuno==="") add({n:T("hs_imuno"),l:T("hs_imuno"),st:"na",p:0,ex:18});
+  else add({n:T("hs_imuno"),l:T("hs_imuno")+(d.imuno==="sim"?"":T("no")),st:d.imuno==="sim"?"pos":"neg",p:d.imuno==="sim"?18:0,ex:0});
+
+  // 2. Temperatura (<38,4 / 38,4–39,4 / >39,4)
+  if(d.temp===null) add({n:T("hs_temp"),l:T("hs_temp"),st:"na",p:0,ex:49});
+  else { var pt=d.temp<38.4?0:(d.temp<=39.4?33:49);
+    add({n:T("hs_temp"),l:T("hs_tempV",v(d,"temp",1)),st:pt>0?"pos":"neg",p:pt,ex:0}); }
+
+  // 3. Organomegalia
+  var hK=d.hepato!=="", sK=d.espleno!=="";
+  var h=d.hepato==="sim", s=(d.espleno==="sim"||d.espleno==="sim2");
+  var n=(h?1:0)+(s?1:0), po=n===2?38:(n===1?23:0);
+  var org=[]; if(h)org.push(T("hepato")); if(s)org.push(T("espleno"));
+  var ON=T("hs_org");
+  if(!hK&&!sK) add({n:ON,l:ON,st:"na",p:0,ex:38});
+  else if(hK&&sK) add({n:ON,l:n?(ON+C()+org.join(" + ")):ON+T("no"),st:n?"pos":"neg",p:po,ex:0});
+  else add({n:ON,l:ON+C()+(n?org.join(" + "):T("orgAbsAssessed"))+" ("+(hK?T("spleenNA"):T("liverNA"))+")",st:n?"pos":"na",p:po,ex:38-po});
+
+  // 4. Citopenias (Hb ≤9,2 g/dL; leucócitos ≤5; plaquetas ≤110)
+  var cyt=[], miss=0;
+  if(d.hbD===null)miss++; else if(d.hbD<=9.2) cyt.push(hbTxt(d));
+  if(d.leu===null)miss++; else if(d.leu<=5) cyt.push(T("c_leu")+" "+v(d,"leu",2)+"×10⁹/L");
+  if(d.plt===null)miss++; else if(d.plt<=110) cyt.push(T("c_plt")+" "+v(d,"plt",0)+"×10⁹/L");
+  var cp=function(c){return c>=3?34:(c===2?24:0);};
+  var pc=cp(cyt.length), pmax=cp(cyt.length+miss), CN=T("hs_cyt");
+  if(miss===3) add({n:CN,l:CN,st:"na",p:0,ex:34});
+  else add({n:CN,l:CN+C()+T("lineages",cyt.length)+(cyt.length?" ("+cyt.join(", ")+")":"")+(miss?" — "+T("lineNA",miss):""),
+            st:pc>0?"pos":(pmax>pc?"na":"neg"),p:pc,ex:pmax-pc});
+
+  // 5. Ferritina (<2000 / 2000–6000 / >6000)
+  if(d.fer===null) add({n:T("hs_fer"),l:T("hs_fer"),st:"na",p:0,ex:50});
+  else { var pf=d.fer<2000?0:(d.fer<=6000?35:50);
+    add({n:T("hs_fer"),l:T("hs_fer")+" "+v(d,"fer",0)+" ng/mL",st:pf?"pos":"neg",p:pf,ex:0}); }
+
+  // 6. Triglicerídeos (limiares do artigo: mg/dL 132,7 / 354; mmol/L 1,5 / 4)
+  if(d.tg===null) add({n:T("hs_tg"),l:T("hs_tg"),st:"na",p:0,ex:64});
+  else { var ptg = d.tgU==="mg" ? (d.tg<132.7?0:(d.tg<=354?44:64)) : (d.tg<1.5?0:(d.tg<=4?44:64));
+    add({n:T("hs_tg"),l:T("hs_tg")+" "+tgTxt(d),st:ptg?"pos":"neg",p:ptg,ex:0}); }
+
+  // 7. Fibrinogénio (≤2,5 g/L)
+  if(d.fibG===null) add({n:T("hs_fib"),l:T("hs_fib"),st:"na",p:0,ex:30});
+  else add({n:T("hs_fib"),l:T("hs_fib")+" "+fibTxt(d),st:d.fibG<=2.5?"pos":"neg",p:d.fibG<=2.5?30:0,ex:0});
+
+  // 8. AST (≥30)
+  if(d.ast===null) add({n:T("hs_ast"),l:T("hs_ast"),st:"na",p:0,ex:19});
+  else add({n:T("hs_ast"),l:T("hs_ast")+" "+v(d,"ast",0)+" "+T("astU"),st:d.ast>=30?"pos":"neg",p:d.ast>=30?19:0,ex:0});
+
+  // 9. Hemofagocitose em aspirado medular
+  var MO=T("hs_mo");
+  if(d.hemo==="") add({n:MO,l:MO,st:"na",p:0,ex:35});
+  else if(d.hemo==="mo") add({n:MO,l:MO,st:"pos",p:35,ex:0});
+  else add({n:MO,l:MO+" — "+(d.hemo==="outro"?T("moOther"):T("absent")),st:"neg",p:0,ex:0});
+
+  var tot=0, ex=0;
+  it.forEach(function(o){tot+=o.p; ex+=o.ex;});
+  var any=it.some(function(o){return o.st!=="na";});
+  return {items:it,total:tot,max:tot+ex,any:any};
+}
+
+/* =====================================================================
+   HLH-2024 (Henter, Blood 2024 / NEJM 2025)
+   ===================================================================== */
+function hlh(d){
+  var it=[], add=function(o){it.push(o);};
+
+  // 1. Febre ≥38,5
+  if(d.temp===null) add({n:T("hl_fever"),l:T("hl_fever"),st:"na"});
+  else add({n:T("hl_fever"),l:T("hl_fever")+" ("+v(d,"temp",1)+" °C)",st:d.temp>=38.5?"pos":"neg"});
+
+  // 2. Esplenomegalia ≥2 cm abaixo do rebordo costal
+  var SP=T("hl_spleen");
+  if(d.espleno==="") add({n:SP,l:SP,st:"na"});
+  else if(d.espleno==="sim2") add({n:SP,l:SP,st:"pos"});
+  else add({n:SP,l:SP+" — "+(d.espleno==="sim"?T("spleenNoDef"):T("absent")),st:"neg"});
+
+  // 3. Citopenias ≥2/3: Hb <9,0 g/dL (<90 g/L); plaquetas <100; neutrófilos <1,0
+  var c=[], m=0;
+  if(d.hbD===null)m++; else if(d.hbD<9.0) c.push(hbTxt(d));
+  if(d.plt===null)m++; else if(d.plt<100) c.push(T("c_plt")+" "+v(d,"plt",0)+"×10⁹/L");
+  if(d.neu===null)m++; else if(d.neu<1.0) c.push(T("c_neu")+" "+v(d,"neu",2)+"×10⁹/L");
+  var stc=c.length>=2?"pos":(c.length+m>=2?"na":"neg");
+  add({n:T("hl_cyt"),l:T("hl_cyt")+(c.length?" ("+c.join(", ")+")":"")+(m?" — "+T("hl_lineNA",m):""),st:stc});
+
+  // 4. Fibrinogénio ≤1,5 g/L ou TG ≥3,0 mmol/L
+  var tgP=d.tgMmol!==null&&d.tgMmol>=3.0, fbP=d.fibG!==null&&d.fibG<=1.5;
+  var parts=[];
+  if(tgP) parts.push(T("tgShort")+" "+tgTxt(d)+(d.jejum?"":T("fastNC")));
+  if(fbP) parts.push(T("fibShort")+" "+fibTxt(d));
+  var st4 = (tgP||fbP)?"pos":((d.tgMmol!==null&&d.fibG!==null)?"neg":"na");
+  add({n:T("hl_tgfib"),l:T("hl_tgfib")+(parts.length?" ("+parts.join("; ")+")":""),st:st4});
+
+  // 5. Hemofagocitose (medula ou outro tecido)
+  var HM=T("hl_hemo");
+  if(d.hemo==="") add({n:HM,l:HM,st:"na"});
+  else if(d.hemo==="nao") add({n:HM,l:HM+" — "+T("absent"),st:"neg"});
+  else add({n:HM,l:HM+" ("+(d.hemo==="mo"?T("hemoMO"):T("hemoOther"))+")",st:"pos"});
+
+  // 6. Ferritina ≥500
+  if(d.fer===null) add({n:T("hl_fer"),l:T("hl_fer"),st:"na"});
+  else add({n:T("hl_fer"),l:T("hl_fer")+" ("+v(d,"fer",0)+")",st:d.fer>=500?"pos":"neg"});
+
+  // 7. sCD25 ≥2400
+  if(d.scd25===null) add({n:T("hl_scd"),l:T("hl_scd"),st:"na"});
+  else add({n:T("hl_scd"),l:T("hl_scd")+" ("+v(d,"scd25",0)+")",st:d.scd25>=2400?"pos":"neg"});
+
+  var pos=0,na=0; it.forEach(function(o){if(o.st==="pos")pos++; if(o.st==="na")na++;});
+  var concl, cls;
+  if(pos>=5){concl=T("conMeet",pos); cls="pos";}
+  else if(pos+na>=5){concl=T("conNotYet",pos,na); cls="na";}
+  else {concl=T("conNot",pos); cls="neg";}
+  var alt=[]; if(d.mol)alt.push(T("altMol")); if(d.func)alt.push(T("altFunc"));
+  var any=it.some(function(o){return o.st!=="na";})||alt.length>0;
+  return {items:it,pos:pos,na:na,concl:concl,cls:cls,alt:alt,any:any};
+}
+
+/* =====================================================================
+   Rácio sCD25/ferritina (Tabata & Tabata, Ann Hematol 2012)
+   ===================================================================== */
+function ratio(d){
+  if(d.scd25===null) return {st:"sem",msg:T("ra_noS")};
+  if(d.fer===null)   return {st:"sem",msg:T("ra_noF")};
+  if(d.fer<=0)       return {st:"sem",msg:T("ra_zero")};
+  var r=d.scd25/d.fer, cs=CENS.scd25||"", cf=CENS.fer||"";
+  // ">"/"≥" no sCD25 ou "<"/"≤" na ferritina => o rácio é um mínimo; o inverso => um máximo
+  var lo=/[>≥]/.test(cs)||/[<≤]/.test(cf), hi=/[<≤]/.test(cs)||/[>≥]/.test(cf);
+  var rHigh;
+  if(!lo&&!hi) rHigh = r>=2.0;
+  else if(lo&&!hi) rHigh = r>=2.0 ? true : null;
+  else if(hi&&!lo) rHigh = r<2.0 ? false : null;
+  else rHigh = null;
+  var sHigh = /[<≤]/.test(cs) ? (d.scd25<=5000 ? false : null) : (d.scd25>=5000 ? true : (/[>≥]/.test(cs)?null:false));
+  var interp, cls;
+  if(rHigh===true&&sHigh===true){interp=T("ra_both"); cls="pos";}
+  else if(rHigh===true&&sHigh===false){interp=T("ra_ratio"); cls="pos";}
+  else if(rHigh===false&&sHigh===true){interp=T("ra_scd"); cls="na";}
+  else if(rHigh===false&&sHigh===false){interp=T("ra_low"); cls="neg";}
+  else {interp=T("ra_cens"); cls="na";}
+  var pre = lo&&!hi ? "≥" : (hi&&!lo ? "≤" : (lo&&hi ? "≈" : ""));
+  return {st:"ok",r:r,txt:pre+f(r,2),interp:interp,cls:cls,rHigh:rHigh};
+}
+
+/* =====================================================================
+   Relatório em texto
+   ===================================================================== */
+function report(d,H,L,incNeg){
+  var o=[], dt="";
+  if(d.data){var p=d.data.split("-"); dt=p[2]+"/"+p[1]+"/"+p[0];}
+  o.push(T("rTitle")+(dt?" — "+dt:""));
+  o.push("");
+  if(H.any){
+    o.push(T("rHs",H.total,H.total>=169?T("rAbove"):T("rBelow"))+(H.max>H.total?T("rMax",H.max):""));
+    o.push("  "+T("rProb")+hsProb(H.total)+(H.max>H.total?T("rProbMiss",hsProbShort(H.max)):""));
+    var pos=H.items.filter(function(x){return x.p>0;});
+    if(pos.length){o.push("  "+T("rScored")); pos.forEach(function(x){o.push("  - "+x.l+" (+"+x.p+")");});}
+    if(incNeg){var ng=H.items.filter(function(x){return x.st==="neg";}); if(ng.length){o.push("  "+T("rNegItems")); ng.forEach(function(x){o.push("  - "+x.l+" (0)");});}}
+    var na=H.items.filter(function(x){return x.st==="na"||x.ex>0;});
+    if(na.length){o.push("  "+T("rNAinc")); na.forEach(function(x){o.push("  - "+x.n+" "+T("upTo",x.ex));});}
+  } else o.push(T("rHsNone"));
+  o.push("");
+  if(L.any){
+    o.push(T("rHlHead")+L.concl);
+    var lp=L.items.filter(function(x){return x.st==="pos";});
+    if(lp.length){o.push("  "+T("rMet")); lp.forEach(function(x){o.push("  - "+x.l);});}
+    if(incNeg){var ln=L.items.filter(function(x){return x.st==="neg";}); if(ln.length){o.push("  "+T("rNotMet")); ln.forEach(function(x){o.push("  - "+x.l);});}}
+    var lna=L.items.filter(function(x){return x.st==="na";});
+    if(lna.length){o.push("  "+T("rNA")); lna.forEach(function(x){o.push("  - "+x.n);});}
+    if(L.alt.length) o.push("  "+T("rAlt",L.alt.join("; ")));
+  } else o.push(T("rHlNone"));
+  o.push("");
+  var R=ratio(d);
+  if(R.st==="ok"){
+    o.push(T("rRatio",R.txt,v(d,"scd25",0),v(d,"fer",0)));
+    o.push("  "+R.interp);
+    o.push("  "+T("rRatioRef"));
+    o.push("");
+  }
+  o.push(T("rNote"));
+  return o.join("\n");
+}
+
+function stripAcc(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/×10⁹/g,"x10^9").replace(/×/g,"x").replace(/⁹/g,"^9").replace(/µ/g,"u").replace(/≥/g,">=").replace(/≤/g,"<=").replace(/[—–]/g,"-").replace(/°/g,"").replace(/→/g,"->").replace(/[«»]/g,"\"").replace(/≈/g,"~").replace(/[^\x00-\x7F]/g,"");}
+
+function tag(st,txt){var t=txt||{pos:T("tPos"),neg:T("tNeg"),na:T("tNA")}[st]; return '<span class="tag '+st+'">'+esc(t)+'</span>';}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;"}[c];});}
+
+/* =====================================================================
+   Render
+   ===================================================================== */
+function render(){
+  var d=read(), H=hscore(d), L=hlh(d);
+  // avisos
+  $("warn").innerHTML=WARN.map(function(w){return '<div class="'+(w.t==="erro"?"e":"i")+'">'+(w.t==="erro"?"⚠ ":"")+esc(w.m)+"</div>";}).join("");
+  NUM.forEach(function(k){$(k).classList.remove("bad");});
+  WARN.forEach(function(w){if(w.id)$(w.id).classList.add("bad");});
+  // HScore
+  var hb=$("hsBox"); hb.className="big";
+  if(H.any){
+    $("hsVal").textContent=H.total;
+    var sub=T("prob")+" "+hsProbShort(H.total)+" · "+(H.total>=169?T("boxAbove"):T("boxBelow"));
+    if(H.max>H.total) sub+=" · "+T("boxMax")+" "+H.max;
+    $("hsSub").textContent=sub;
+    hb.classList.add(H.total>=169?"pos":(H.max>=169?"na":"neg"));
+  } else {$("hsVal").textContent="—";$("hsSub").textContent="";}
+  $("hsTab").innerHTML=H.items.map(function(x){
+    var stShow=(x.st!=="na"&&x.ex>0&&x.p===0)?"na":x.st;
+    return "<tr><td>"+esc(x.l)+"</td><td>"+tag(stShow)+"</td><td class='p'>"+(x.st==="na"?"—":x.p)+(x.ex>0?" <small>"+esc(T("upTo",x.ex))+"</small>":"")+"</td></tr>";
+  }).join("");
+  // HLH-2024
+  var lb=$("hlBox"); lb.className="big";
+  if(L.any){
+    $("hlVal").textContent=L.pos+"/7";
+    $("hlSub").textContent=L.concl.replace(/ \(\d\/7\)$/,"")+(L.alt.length?" · "+T("altSel"):"");
+    lb.classList.add(L.alt.length?"pos":L.cls);
+  } else {$("hlVal").textContent="—";$("hlSub").textContent="";}
+  $("hlTab").innerHTML=L.items.map(function(x){return "<tr><td>"+esc(x.l)+"</td><td>"+tag(x.st)+"</td></tr>";}).join("");
+  // rácio
+  var R=ratio(d), ro=$("ratioOut");
+  if(R.st==="ok") ro.innerHTML='<p><span class="rv">'+esc(R.txt)+'</span> '+tag(R.cls,R.rHigh===true?T("ra_tHi"):R.rHigh===false?T("ra_tLo"):T("ra_tInd"))+'</p><p>'+esc(R.interp)+'</p>';
+  else ro.innerHTML='<p style="color:var(--muted)">'+esc(R.msg)+'</p>';
+  // texto
+  var t=report(d,H,L,$("optNeg").checked);
+  var errs=WARN.filter(function(w){return w.t==="erro";});
+  if(errs.length) t=T("rWarnHead")+"\n"+errs.map(function(w){return "  - "+w.m;}).join("\n")+"\n\n"+t;
+  if($("optAcc").checked) t=stripAcc(t);
+  $("out").value=t;
+}
+
+/* =====================================================================
+   Eventos
+   ===================================================================== */
+function flash(m){$("msg").textContent=m; setTimeout(function(){$("msg").textContent="";},2500);}
+
+$("copy").addEventListener("click",function(){
+  var t=$("out").value;
+  var fallback=function(){var ta=$("out"); ta.removeAttribute("readonly"); ta.select(); var ok=false; try{ok=document.execCommand("copy");}catch(e){} ta.setAttribute("readonly",""); window.getSelection().removeAllRanges(); flash(ok?T("copied"):T("copyFail"));};
+  if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(t).then(function(){flash(T("copied"));},fallback);} else fallback();
+});
+$("dl").addEventListener("click",function(){
+  var b=new Blob([$("out").value],{type:"text/plain;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(b);
+  a.download=T("fileBase")+($("data").value?"_"+$("data").value:"")+".txt";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(function(){URL.revokeObjectURL(a.href);},1000);
+});
+function syncNA(c){
+  var id=c.id.slice(3), inp=$(id); inp.disabled=c.checked;
+  if(c.checked) inp.value="";
+  var u=$(id+"U"); if(u) u.disabled=c.checked;
+  if(id==="tg"){ $("jejum").disabled=c.checked; if(c.checked) $("jejum").checked=false; }
+}
+document.querySelectorAll(".nachk").forEach(function(c){c.addEventListener("change",function(){syncNA(c);});});
+$("reset").addEventListener("click",function(){
+  document.querySelectorAll("input[type=text],input[type=date]").forEach(function(i){i.value="";});
+  ["imuno","hepato","espleno","hemo"].forEach(function(k){$(k).value="";});
+  ["jejum","mol","func"].forEach(function(k){$(k).checked=false;});
+  document.querySelectorAll(".nachk").forEach(function(c){c.checked=false; syncNA(c);});
+  render();
+});
+document.querySelectorAll(".lang button").forEach(function(b){
+  b.addEventListener("click",function(){
+    LANG=b.getAttribute("data-lang");
+    try{ localStorage.setItem("hlhcalc_lang",LANG); }catch(e){}
+    applyStatic(); render();
+  });
+});
+document.addEventListener("input",render);
+document.addEventListener("change",render);
+
+// exposto para testes
+window.__hlh={hscore:hscore,hlh:hlh,report:report,ratio:ratio,setLang:function(l){LANG=l;applyStatic();render();}};
+applyStatic();
+render();
+})();
+</script>
+</body>
+</html>
